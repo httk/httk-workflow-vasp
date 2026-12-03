@@ -12,14 +12,21 @@
 [*httk-workflow*](https://github.com/httk/httk-workflow), the workflow engine of
 [*httk₂*](https://github.com/httk/httk2). It provides `httk.codes.vasp`, a
 dependency-free Python library for VASP input preparation, supervised execution,
-structured diagnosis, a reviewed remedy ladder and result collection, and the
-Bash VASP API that exposes the same helpers to Bash runners. Installing it
-registers the `vasp` code with *httk₂*; nothing needs to be configured.
+structured diagnosis, a reviewed remedy ladder, output finalization and result
+collection, and the Bash VASP API that exposes the same helpers to Bash runners.
+Installing it registers the `vasp` code with *httk₂*; nothing needs to be
+configured.
 
 ## Install
 
 ```console
 python -m pip install httk-workflow-vasp
+```
+
+or, together with the rest of *httk₂*, through the metapackage's `vasp` extra:
+
+```console
+python -m pip install "httk2[vasp]"
 ```
 
 ## Use

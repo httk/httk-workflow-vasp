@@ -4,7 +4,7 @@ This is the execution side of the dependency-free VASP interface: a live monitor
 that turns VASP-5/6 output lines into diagnostics, :func:`run_vasp` which drives
 one supervised process and combines the live and file-level diagnostics into a
 classified :class:`VaspRunReport`. Historical authorship is documented in
-``v1_runtime/NOTICE``.
+*httk-workflow*'s ``httk/workflow/compat/v1/v1_runtime/NOTICE``.
 """
 
 import logging

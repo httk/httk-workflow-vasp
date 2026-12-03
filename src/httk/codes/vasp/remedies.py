@@ -5,7 +5,7 @@ data (an ordered ladder of bounded input edits per diagnosed problem), and
 :func:`plan_vasp_remedy` / :func:`apply_vasp_remedy` advance one job through that
 ladder, recording an escalation history so a retried job keeps climbing rather
 than repeating one remedy for ever. Historical authorship is documented in
-``v1_runtime/NOTICE``.
+*httk-workflow*'s ``httk/workflow/compat/v1/v1_runtime/NOTICE``.
 """
 
 import logging

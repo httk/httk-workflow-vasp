@@ -4,7 +4,7 @@ This is the read-side of the dependency-free VASP interface: extracting single
 values from OSZICAR/vasprun/OUTCAR, the diagnostic pattern table that classifies
 VASP-5/6 failure lines, the file-level completion diagnosis, and the workdir
 validation and cleanup helpers. Historical authorship is documented in
-``v1_runtime/NOTICE``.
+*httk-workflow*'s ``httk/workflow/compat/v1/v1_runtime/NOTICE``.
 """
 
 import os

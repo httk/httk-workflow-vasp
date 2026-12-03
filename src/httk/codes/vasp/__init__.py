@@ -2,11 +2,11 @@
 
 This is an independent, data-oriented interface rather than a port of the
 historic ``VASP_*`` Python or shell APIs. Historical authorship is documented
-in ``v1_runtime/NOTICE``.
+in *httk-workflow*'s ``httk/workflow/compat/v1/v1_runtime/NOTICE``.
 
 The implementation is split across cohesive sibling modules — ``inputs``,
-``diagnostics``, ``remedies``, and ``reports`` — and this package is a thin
-public facade that re-exports their surface unchanged. The VASP workflows
+``diagnostics``, ``remedies``, ``reports`` and ``archive`` — and this package is
+a thin public facade that re-exports their surface unchanged. The VASP workflows
 built on these helpers live in https://github.com/httk/workflows-vasp.
 """
 

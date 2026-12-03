@@ -3,8 +3,10 @@
 *httk-workflow-vasp* ships the VASP helpers that native workflow runners are built
 on, in two languages: the dependency-free Python package {py:mod}`httk.codes.vasp`
 and the Bash VASP API, whose `httk_vasp_*` functions call the same code through the
-*httk-workflow* shell bridge. The ready-made workflows built on them — `vasp.relax`,
-`vasp.relax-bash`, `vasp.static` and `vasp.relax-static` — are published in
+*httk-workflow* shell bridge. The ready-made workflows built on them — among them
+`vasp.static`, `vasp.relax-ions`, `vasp.relax`, `vasp.relax-bash`,
+`vasp.relax-static`, `vasp.band-structure`, `vasp.dos`, `vasp.dielectric`,
+`vasp.elastic`, `vasp.eos` and `vasp.phonons` — are published in
 [workflows-vasp](https://github.com/httk/workflows-vasp); copy one of their runners
 as the starting point of your own.
 
@@ -12,6 +14,12 @@ as the starting point of your own.
 
 ```console
 python -m pip install httk-workflow-vasp
+```
+
+or, together with the rest of *httk₂*, through the metapackage's `vasp` extra:
+
+```console
+python -m pip install "httk2[vasp]"
 ```
 
 The distribution depends on *httk-core* and *httk-workflow*. Installing it
@@ -398,10 +406,19 @@ since that is what distinguishes one workflow from another; the helpers read
 them:
 
 * {py:func}`~httk.codes.vasp.collect.read_structure` reads a CONTCAR (or any
-  other VASP structure file) as a structure, and
-  {py:func}`~httk.codes.vasp.collect.read_total_energy` reads the final energy
-  of an OUTCAR as a `total_energy` property record. Both need *httk-atomistic*
-  for the VASP file readers.
+  other VASP structure file) as a structure, at the coordinate `precision` (Å)
+  it is given, else the one the reader infers from the digits written;
+* {py:func}`~httk.codes.vasp.collect.structure_precision` derives that
+  precision from the calculation's own convergence settings as its OUTCAR
+  echoes them: the magnitude of `EDIFFG` for a relaxation, else of `EDIFF`,
+  and 0.001 Å without a usable OUTCAR;
+* {py:func}`~httk.codes.vasp.collect.read_total_energy` reads the final energy
+  (`energy(sigma->0)`) of an OUTCAR as a `total_energy` property record, and
+  refuses an OUTCAR without VASP's completion footer, so an unfinished run is
+  never collected as converged.
+
+All of them need *httk-atomistic* for the VASP file readers, and all read
+compressed files (`OUTCAR.zst`) as well.
 
 A hook locates a file with `record.result_file` and reads a parameter with
 `record.parameter`, both on `httk.workflow.collecting.JobRecord`: a job with

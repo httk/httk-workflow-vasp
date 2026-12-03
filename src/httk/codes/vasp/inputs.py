@@ -3,7 +3,8 @@
 This is the input-side of the dependency-free VASP interface: reading and
 rewriting the four VASP input files, assembling a POTCAR with recorded
 provenance, and the :func:`prepare_vasp_inputs` entry point that ties them
-together. Historical authorship is documented in ``v1_runtime/NOTICE``.
+together. Historical authorship is documented in *httk-workflow*'s
+``httk/workflow/compat/v1/v1_runtime/NOTICE``.
 """
 
 import bz2
