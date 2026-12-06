@@ -89,6 +89,7 @@ addopts = "-n auto --maxprocesses 16 --dist loadgroup -m 'not extended'"
 markers = [
   "slow: drives real processes and waits on them; deselect with -m 'not slow'",
   "extended: full-depth test case; selected only by the extended test profile",
+  "timing: asserts a wall-clock limit; run serially after the parallel pass",
   "xdist_group(name): schedule related timing-sensitive tests on one worker",
 ]
 

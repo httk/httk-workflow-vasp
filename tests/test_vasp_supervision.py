@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from httk.workflow.codes import CheckerSpec, FollowSource, SourceEvent
 
+from conftest import time_limit
 from httk.codes.vasp import (
     VASP_CHECKS,
     VaspRunReport,
@@ -41,10 +42,13 @@ def _checker(tmp_path: Path) -> Path:
     return script
 
 
+@pytest.mark.timing
 def test_a_stopping_check_ends_the_run_early(tmp_path: Path) -> None:
     started = time.monotonic()
-    report = run_vasp(_program("ZPOTRF failed", sleep=30), directory=tmp_path, dispatch=False, termination_grace=2)
-    assert time.monotonic() - started < 20
+    report = run_vasp(
+        _program("ZPOTRF failed", sleep=time_limit(30)), directory=tmp_path, dispatch=False, termination_grace=2
+    )
+    assert time.monotonic() - started < time_limit(20)
     assert report.classification == "diagnosed_stop"
     assert _codes(report)["zpotrf"] is True
     assert report.as_mapping()["diagnostic_policy"] == {}

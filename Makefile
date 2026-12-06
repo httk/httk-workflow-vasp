@@ -68,16 +68,20 @@ typecheck:
 	$(PYTHON) -m mypy
 
 test:
-	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -q
+	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -m "not extended and not timing" -q
+	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -m "timing and not extended" -n 0 -q
 
 test-extended:
-	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -q
+	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -m "not extended and not timing" -q
+	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -m "timing and not extended" -n 0 -q
 
 test_fastfail:
-	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -q -x
+	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -m "not extended and not timing" -q -x
+	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -m "timing and not extended" -n 0 -q -x
 
 test-extended-fastfail:
-	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -q -x
+	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -m "not extended and not timing" -q -x
+	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -m "timing and not extended" -n 0 -q -x
 
 check: format-check typecheck typecheck_pyright test
 
