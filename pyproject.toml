@@ -55,6 +55,10 @@ dev = [
   "mypy",
   "pydoclint>=0.9,<1"
 ]
+# What the collector tests and pyright's import checks need; the collectors import it lazily and the tests skip without it.
+ci = [
+  "httk-atomistic>=2.1.5,<3",
+]
 docs = [
   "sphinx",
   "furo",
