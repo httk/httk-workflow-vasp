@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 
+from conftest import TESTS_DIR
 from httk.codes.vasp import run_vasp
 
 PROGRAM = [sys.executable, "-c", "pass"]
-MOCK_VASP = Path(__file__).with_name("mock_vasp.py")
+MOCK_VASP = TESTS_DIR / "mock_vasp.py"
 
 
 def _argv(tmp_path: Path, *arguments: str, **keywords: object) -> tuple[str, ...]:

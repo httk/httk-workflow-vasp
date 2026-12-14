@@ -9,6 +9,8 @@ from pathlib import Path
 import pytest
 from httk.workflow.supervision import Diagnostic
 
+import httk.codes.vasp
+from conftest import TESTS_DIR
 from httk.codes.vasp import (
     VaspRemedyDecision,
     apply_vasp_remedy,
@@ -158,7 +160,7 @@ def test_the_bridge_runs_a_soft_stop_and_prints_its_mintime(
     monkeypatch.setenv("HTTK_MOCK_VASP_STEP_SECONDS", "0.2")
     monkeypatch.setenv("HTTK_WORKFLOW_STOP_WARNING", str(int(time.time()) - 1))
     monkeypatch.setenv("HTTK_WORKFLOW_DEADLINE", str(int(time.time()) + 600))
-    mock = str(Path(__file__).with_name("mock_vasp.py"))
+    mock = str(TESTS_DIR / "mock_vasp.py")
     arguments = ["vasp-run", "--directory", str(tmp_path), "--no-dispatch", "--soft-stop", "ionic"]
     assert run_command(_parser().parse_args([*arguments, "--", sys.executable, mock])) == 23
     report = json.loads((tmp_path / "vasp-run-report.json").read_text(encoding="utf-8"))
@@ -177,7 +179,7 @@ def test_the_bridge_runs_a_soft_stop_and_prints_its_mintime(
 
 
 def test_the_bash_soft_stop_mintime_wrapper_passes_through(tmp_path: Path) -> None:
-    api = Path(__file__).parents[1] / "src" / "httk" / "codes" / "vasp" / "httk-vasp.sh"
+    api = Path(httk.codes.vasp.__file__).resolve().parent / "httk-vasp.sh"
     script = '_httk_workflow_bridge() { printf "%s\\n" "$*"; }; source "$1"; httk_vasp_soft_stop_mintime r.json'
     result = subprocess.run(["bash", "-c", script, "bash", str(api)], capture_output=True, text=True, check=False)
     assert (result.returncode, result.stdout) == (0, "vasp-soft-stop-mintime r.json\n"), result.stderr

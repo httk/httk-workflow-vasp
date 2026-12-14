@@ -1,8 +1,13 @@
 """Shared test configuration: isolate the httk configuration of every test."""
 
 import os
+from pathlib import Path
 
 import pytest
+
+#: The ``tests/`` directory and the repository root, for tests that read repository files.
+TESTS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = TESTS_DIR.parent
 
 # Keep each BLAS runtime of the many short-lived runner processes to one thread;
 # child runners inherit this.

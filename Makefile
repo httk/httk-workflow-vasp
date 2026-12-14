@@ -1,11 +1,12 @@
 PYTHON ?= python3
 DIST_DIR ?= dist
+TEST_PYTHONPATH ?= src
 
 # Base URL of the published httk documentation site, used for cross-linking docs
 # between httk repositories (read by docs/conf.py via HTTK_DOCS_BASE_URL).
 DOCS_BASE_URL ?= https://docs.httk.org
 
-.PHONY: docs docs-live docs-clean docs-inventories docs-lock docs-lock-check clean dist-clean dist dist-check release-check release-prepare format format-check typecheck typecheck_pyright lint test test-extended test_fastfail test-extended-fastfail audit
+.PHONY: docs docs-live docs-clean docs-inventories docs-lock docs-lock-check clean dist-clean dist dist-check release-check release-prepare format format-check typecheck typecheck_pyright lint test test-extended test_fastfail test-extended-fastfail test-integration test-all ci-all audit
 
 docs: docs-clean
 	HTTK_DOCS_BASE_URL=$(DOCS_BASE_URL) $(PYTHON) -m sphinx -E -a -b html -W --keep-going docs docs/_build/html
@@ -58,6 +59,7 @@ format-check: lint
 	$(PYTHON) -m ruff format --check src tests tools
 
 lint:
+	$(PYTHON) tools/check_test_layout.py
 	$(PYTHON) -m ruff check src tests tools
 	pydoclint --quiet src
 
@@ -68,24 +70,36 @@ typecheck:
 	$(PYTHON) -m mypy
 
 test:
-	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -m "not extended and not timing" -q
-	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -m "timing and not extended" -n 0 -q
+	HTTK_TEST_PROFILE=normal PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/module -m "not extended and not timing" -q
+	HTTK_TEST_PROFILE=normal PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/module -m "timing and not extended" -n 0 -q
 
 test-extended:
-	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -m "not extended and not timing" -q
-	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -m "timing and not extended" -n 0 -q
+	HTTK_TEST_PROFILE=extended PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/module -m "not extended and not timing" -q
+	HTTK_TEST_PROFILE=extended PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/module -m "timing and not extended" -n 0 -q
 
 test_fastfail:
-	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -m "not extended and not timing" -q -x
-	HTTK_TEST_PROFILE=normal PYTHONPATH=src $(PYTHON) -m pytest -m "timing and not extended" -n 0 -q -x
+	HTTK_TEST_PROFILE=normal PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/module -m "not extended and not timing" -q -x
+	HTTK_TEST_PROFILE=normal PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/module -m "timing and not extended" -n 0 -q -x
 
 test-extended-fastfail:
-	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -m "not extended and not timing" -q -x
-	HTTK_TEST_PROFILE=extended PYTHONPATH=src $(PYTHON) -m pytest -m "timing and not extended" -n 0 -q -x
+	HTTK_TEST_PROFILE=extended PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/module -m "not extended and not timing" -q -x
+	HTTK_TEST_PROFILE=extended PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/module -m "timing and not extended" -n 0 -q -x
+
+# Tests needing httk distributions beyond those pyproject.toml declares (see tests/README.md);
+# run by ci-all, not by ci. Same commands as test-extended-fastfail, on tests/integration;
+# pytest's exit status 5 (no test selected, e.g. no timing tests) counts as success.
+test-integration:
+	@if [ ! -d tests/integration ]; then echo "no integration tests"; exit 0; fi; \
+	HTTK_TEST_PROFILE=extended PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/integration -m "not extended and not timing" -q -x || [ $$? -eq 5 ] || exit 1; \
+	HTTK_TEST_PROFILE=extended PYTHONPATH=$(TEST_PYTHONPATH) $(PYTHON) -m pytest tests/integration -m "timing and not extended" -n 0 -q -x || [ $$? -eq 5 ]
+
+test-all: test-extended-fastfail test-integration
 
 check: format-check typecheck typecheck_pyright test
 
 ci: format-check typecheck typecheck_pyright test-extended-fastfail
+
+ci-all: ci test-integration
 
 dist: dist-clean
 	$(PYTHON) -m build --outdir $(DIST_DIR)

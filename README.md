@@ -57,5 +57,5 @@ documented in [`docs/helpers.md`](docs/helpers.md) and at
 ## Running tests
 
 `make test` runs the normal profile; `make ci` runs formatting, lint, both type
-checkers and the extended tests. The collector tests skip unless
-*httk-atomistic* is installed.
+checkers and the extended tests. The collector tests need *httk-atomistic*,
+which the `ci` extra installs.

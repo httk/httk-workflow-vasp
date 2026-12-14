@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from httk.workflow.codes import CheckerSpec, FollowSource, SourceEvent
 
-from conftest import time_limit
+from conftest import TESTS_DIR, time_limit
 from httk.codes.vasp import (
     VASP_CHECKS,
     VaspRunReport,
@@ -183,7 +183,7 @@ def test_checker_specs_resolve_files_shipped_beside_them(tmp_path: Path) -> None
         read_checker_specs("files/brmix-checker.json", base=tmp_path)
 
 
-MOCK_VASP = Path(__file__).with_name("mock_vasp.py")
+MOCK_VASP = TESTS_DIR / "mock_vasp.py"
 _FOOTER = " General timing and accounting informations for this job:\n"
 
 

@@ -16,6 +16,8 @@ from httk.workflow import TaskManager, Workspace
 from httk.workflow.collecting import job_records
 from httk.workflow.scaffold import new_job
 
+import httk.codes.vasp
+
 _VASP_RUNNER = """#!/usr/bin/env bash
 set -euo pipefail
 : "${HTTK_WORKFLOW_VASP_BASH_API:?}"
@@ -59,7 +61,7 @@ def test_a_managed_bash_runner_sources_the_vasp_api_and_calls_a_vasp_verb(tmp_pa
 
 def _bridge(cwd: Path, *arguments: str, stdin: str | None = None) -> "subprocess.CompletedProcess[str]":
     environment = {name: value for name, value in os.environ.items() if not name.startswith("HTTK_WORKFLOW_")}
-    environment["PYTHONPATH"] = str(Path(__file__).parents[1] / "src")
+    environment["PYTHONPATH"] = str(Path(httk.codes.vasp.__file__).resolve().parents[3])
     return subprocess.run(
         [sys.executable, "-m", "httk.workflow._shell_bridge", *arguments],
         cwd=cwd,

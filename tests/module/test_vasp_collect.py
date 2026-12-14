@@ -4,12 +4,10 @@ import bz2
 import runpy
 from pathlib import Path
 
+import httk.core
 import pytest
 
-pytest.importorskip("httk.atomistic")
-
-import httk.core
-
+from conftest import TESTS_DIR
 from httk.codes.vasp.collect import read_structure, read_total_energy
 
 _POSCAR = """silicon
@@ -70,7 +68,7 @@ def test_an_outcar_with_energy_but_no_completion_footer_is_refused(tmp_path: Pat
 def test_the_mock_vasp_outcar_reports_its_last_ionic_energy(tmp_path: Path) -> None:
     """Each ionic step of the example mock repeats the header, so the final energy is the last one."""
 
-    mock = runpy.run_path(str(Path(__file__).with_name("mock_vasp.py")))
+    mock = runpy.run_path(str(TESTS_DIR / "mock_vasp.py"))
     outcar = tmp_path / "OUTCAR"
     outcar.write_text(mock["_OUTCAR"], encoding="utf-8")
     energy = read_total_energy(outcar)
@@ -82,7 +80,7 @@ def test_mock_vasp_outcar_reads_as_completed(tmp_path: Path, monkeypatch: pytest
     """The mock writes VASP's completion footer, so the OUTCAR reader reports a finished run."""
     from httk.atomistic.integrations.vasp.io import OutcarFile
 
-    mock = runpy.run_path(str(Path(__file__).with_name("mock_vasp.py")))
+    mock = runpy.run_path(str(TESTS_DIR / "mock_vasp.py"))
     poscar_path = tmp_path / "POSCAR"
     poscar_path.write_text(_POSCAR, encoding="utf-8")
     monkeypatch.chdir(tmp_path)

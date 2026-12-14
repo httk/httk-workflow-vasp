@@ -9,17 +9,15 @@ import shutil
 from pathlib import Path
 
 import pytest
-
-pytest.importorskip("httk.atomistic")
-
 from httk.core.register import known_collectors
 from httk.core.storage import content_id
 from httk.workflow import claims, collect_tree
 
+from conftest import TESTS_DIR
 from httk.codes.vasp.collect import structure_precision
 
 _POSCAR = "silicon\n1.0\n2.0 0.0 0.0\n0.0 2.0 0.0\n0.0 0.0 2.0\nSi\n2\nDirect\n0.0 0.0 0.0\n0.5 0.5 0.5\n"
-_OUTCAR = runpy.run_path(str(Path(__file__).with_name("mock_vasp.py")))["_OUTCAR"]
+_OUTCAR = runpy.run_path(str(TESTS_DIR / "mock_vasp.py"))["_OUTCAR"]
 _INCAR = "IBRION = 2\nNSW = 99\n"
 _ENERGY = -10.5
 
