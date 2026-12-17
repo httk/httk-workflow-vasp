@@ -239,6 +239,15 @@ ONE_NODE = {"binding": {"nodes": [{"host": "a", "procs": 32, "gpus": 0}]}}
         (["srun", "--ntasks-per-node", "8"], ["vasp_std"], TWO_NODES, (16, 8)),
         # GPUs do not hide the rank count.
         (SRUN, ["vasp_std"], {"binding": {"nodes": [{"host": "a", "procs": 8, "gpus": 1}]}}, (8, 8)),
+        # A GPU share without a prefix is one rank; with a prefix the prefix's rules apply.
+        ([], ["vasp_std"], {"binding": {"nodes": [{"host": "a", "procs": 1, "gpus": 0, "gpu_share": 50}]}}, (1, 1)),
+        (
+            ["mpirun", "-np", "2"],
+            ["vasp_std"],
+            {"binding": {"nodes": [{"host": "a", "procs": 2, "gpu_share": 50}]}},
+            (2, 2),
+        ),
+        ([], ["vasp_std"], {"binding": {"nodes": [{"host": "a", "procs": 1, "gpu_share": 0}]}}, (None, None)),
         # OpenMP threads, a per-node count without nodes, or a thread flag alone: nothing planned.
         (["srun", "--ntasks-per-node=8", "--cpus-per-task=4"], ["vasp_std"], ONE_NODE, (None, None)),
         (["srun", "-n", "8", "-c", "2"], ["vasp_std"], ONE_NODE, (None, None)),
@@ -265,6 +274,26 @@ def test_rank_sources(
     # conftest pins OMP_NUM_THREADS=1, which would override the cpus-per-task inference.
     monkeypatch.delenv("OMP_NUM_THREADS")
     assert _attempt_ranks(prefix, command, context)[:2] == expected
+
+
+def test_gpu_shares_count_as_gpus(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("OMP_NUM_THREADS", raising=False)
+    node = {"host": "a", "procs": 1, "gpus": 0, "gpu_share": 50}
+    two = {"binding": {"nodes": [node, {**node, "host": "b"}]}}
+    assert _attempt_ranks([], ["vasp_std"], {"binding": {"nodes": [node]}}) == (1, 1, "a GPU share", 1)
+    assert _attempt_ranks([], ["vasp_std"], two)[3] == 2
+    assert _attempt_ranks(["mpirun", "-np", "2"], ["vasp_std"], two)[::3] == (2, 2)
+    absent = {"binding": {"nodes": [{"host": "a", "procs": 1}]}}
+    assert _attempt_ranks([], ["vasp_std"], absent)[3] == 0
+    # Only an integer share counts, and a rank flag in the command wins.
+    for share in (True, "50"):
+        assert _attempt_ranks([], ["vasp_std"], {"binding": {"nodes": [{**node, "gpu_share": share}]}})[:2] == (
+            None,
+            None,
+        )
+    assert _attempt_ranks([], ["mpirun", "-n", "2", "vasp_std"], {"binding": {"nodes": [node]}})[0] == 2
+    monkeypatch.setenv("OMP_NUM_THREADS", "4")
+    assert _attempt_ranks([], ["vasp_std"], {"binding": {"nodes": [node]}})[:2] == (None, None)
 
 
 def test_omp_num_threads_leaves_the_rank_count_unknown(monkeypatch: pytest.MonkeyPatch) -> None:

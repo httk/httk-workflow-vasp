@@ -203,15 +203,22 @@ def _attempt_ranks(
     explicit ``OMP_NUM_THREADS``, in the prefix or the environment, else
     ``--cpus-per-task``/srun's ``-c``), a thread flag without a derivable total,
     and a count below 1 leave the count unknown, so nothing is planned. The GPU
-    count is the sum of the binding nodes' ``gpus``, with or without a prefix;
-    without binding nodes it is the resource requirement's ``gpus``, and ``0``
-    when neither reports any.
+    count is the sum of the binding nodes' ``gpus``, with or without a prefix, a
+    node holding a ``gpu_share`` (NVIDIA MPS) counting as one GPU; without
+    binding nodes it is the resource requirement's ``gpus``, and ``0`` when
+    neither reports any. A share without a prefix or launcher flag is one rank
+    (the MPS recipe is ``gpu_share`` with ``procs = 1``).
     """
 
     binding = context.get("binding")
     nodes = binding.get("nodes") if isinstance(binding, dict) else None
     nodes = nodes if isinstance(nodes, list) else []
-    gpus = sum(_count(node.get("gpus")) or 0 for node in nodes if isinstance(node, dict))
+    shares = [isinstance(node, dict) and (_count(node.get("gpu_share")) or 0) > 0 for node in nodes]
+    gpus = sum(
+        max(_count(node.get("gpus")) or 0, 1 if share else 0)
+        for node, share in zip(nodes, shares, strict=True)
+        if isinstance(node, dict)
+    )
     resources = context.get("resources")
     if not nodes and isinstance(resources, dict):
         # An aggregate allocation has no per-node binding: a job that requires GPUs is a GPU run.
@@ -226,6 +233,8 @@ def _attempt_ranks(
     threads = flags.get("omp", flags.get("threads", 1))
     if threads > 1:
         return None, None, f"{threads} OpenMP threads per rank", gpus
+    if any(shares) and not prefix and flags.keys() <= {"omp"}:
+        return 1, 1, "a GPU share", gpus
     procs: list[int] = []
     if prefix and nodes:
         counts = [_count(node.get("procs")) if isinstance(node, dict) else None for node in nodes]

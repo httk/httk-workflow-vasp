@@ -275,7 +275,10 @@ GPU, so a rank count other than the GPU count warns. Explicit tags (step 1) that
 amount to an `NCORE` other than 1 also warn but are kept, and the runs of step 2
 still get nothing. `NBANDS` is rounded as for any run, to
 `NPAR = ranks / KPAR`. `--gpus N` replaces the attempt's GPU count, and
-`--gpus 0` forces a CPU plan.
+`--gpus 0` forces a CPU plan. A node holding a GPU share (`gpu_share`, NVIDIA
+MPS) counts as one GPU; without a launch prefix or rank flag it is one rank (the
+MPS recipe is one rank per share: `gpu_share` with `procs = 1`), which, like any
+single rank, gets no tags.
 
 A planned value of 1 is VASP's default and is not written, except `NCORE = 1`
 for GPUs, so the INCAR stays minimal. In rounding mode an `NBANDS` the wrapper wrote counts as the value it
