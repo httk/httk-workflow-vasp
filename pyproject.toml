@@ -117,7 +117,7 @@ quote-style = "preserve"
 pythonVersion = "3.12"
 include = ["src", "tests"]
 extraPaths = ["src", "tests/module", "../httk-core/src", "../httk-workflow/src"]
-venvPath = ".."
+venvPath = "../.."
 venv = ".venv"
 reportMissingImports = true
 # Integration tests import undeclared siblings, absent from a repository-only venv.
